@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 500" width="1024" height="500">
+  <!-- Google Play feature graphic (1024 x 500). -->
+  <rect width="1024" height="500" fill="#2c5f8a"/>
+  <rect x="96" y="170" width="160" height="160" rx="28" fill="#fff"/>
+  <g transform="translate(176 250) scale(4.6) translate(-15.5 -16)">
+    <path d="M9 23V9h13M9 16h9" fill="none" stroke="#2c5f8a" stroke-width="3" stroke-linecap="square"/>
+  </g>
+  <g font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" fill="#fff">
+    <text x="300" y="232" font-size="58" font-weight="700">Finanças Pessoais</text>
+    <text x="302" y="290" font-size="28" fill="#dbe7f1">Contas, cartões, orçamentos e metas</text>
+    <text x="302" y="330" font-size="28" fill="#dbe7f1">no seu celular, mesmo sem internet.</text>
+  </g>
+</svg>

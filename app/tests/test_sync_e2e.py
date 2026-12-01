@@ -179,6 +179,21 @@ class SyncEndToEndTests(LiveServerTestCase):
         self.phone("cycle")
         self.assertEqual(Transaction.objects.filter(name="Sem internet").count(), 1)
 
+    def test_delete_the_online_account_from_the_phone(self):
+        self.site_tx("do site")
+        self.login("download")
+        # Wrong password: refused, nothing changes on either side.
+        self.assertEqual(self.phone("delete_account", password="errada")["refused"], 403)
+        self.assertTrue(User.objects.filter(pk=self.user.pk).exists())
+        self.assertTrue(self.phone("status")["connected"])
+        # Right password: the account and its data are gone; the phone keeps its copy, unconnected.
+        self.phone("delete_account", password=PASSWORD, keep=True)
+        self.assertFalse(User.objects.filter(pk=self.user.pk).exists())
+        self.assertFalse(Transaction.all_objects.filter(name="do site").exists())
+        status = self.phone("status")
+        self.assertEqual((status["connected"], status["mode"]), (False, "local"))
+        self.assertEqual(self.phone("count", model="transaction")["count"], 1)
+
     def test_seq_never_repeats_under_sync(self):
         self.login("download")
         for i in range(3):

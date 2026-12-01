@@ -9,4 +9,6 @@ if (form) {
     if (preset.value !== 'custom') form.submit();
   });
 }
-document.querySelectorAll('[data-print]').forEach((button) => button.addEventListener('click', () => window.print()));
+// The Android app's WebView ignores window.print(); the app offers its own bridge (MainActivity.java).
+const printPage = () => (window.AndroidApp && window.AndroidApp.print ? window.AndroidApp.print(document.title) : window.print());
+document.querySelectorAll('[data-print]').forEach((button) => button.addEventListener('click', printPage));

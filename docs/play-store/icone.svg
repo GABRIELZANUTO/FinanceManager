@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Google Play icon: full square, Google Play rounds the corners. Same "F" as favicon.svg. -->
+  <rect width="512" height="512" fill="#2c5f8a"/>
+  <g transform="translate(256 256) scale(11.4) translate(-15.5 -16)">
+    <path d="M9 23V9h13M9 16h9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="square"/>
+  </g>
+</svg>

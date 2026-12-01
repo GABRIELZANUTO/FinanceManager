@@ -4,22 +4,26 @@
 
 The app runs the same Django code as the website (see expensemanager/localserver.py). Only the
 code goes: never the local database, the virtualenv, the .env files or the tests. Django itself
-is installed into the app by Chaquopy (D:/prj/financas-android/app/build.gradle.kts).
+is installed into the app by Chaquopy (android/app/build.gradle.kts), and the Android build runs
+this script by itself before every build.
+
+The Android project is the android/ folder of this repository. The Android build tools do not work
+with accents in the path on Windows: if this checkout lives in a folder with accents, move the
+android/ folder somewhere else and set ANDROID_PROJECT to its path.
 """
 import fnmatch
+import os
 import shutil
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-# The Android build tools do not work with accents in the path on Windows (FinançasPessoais has
-# a "ç"), so the Android project lives in D:/prj/financas-android.
-ANDROID = Path("D:/prj/financas-android")
+ANDROID = Path(os.environ.get("ANDROID_PROJECT") or ROOT / "android")
 TARGET = ANDROID / "app" / "src" / "main" / "python"
 MARK = ".pasta-gerada-pelo-montar_android"
 PACKAGES = ("app", "expensemanager")
 SKIP_DIRS = {"__pycache__", "tests", "staticfiles"}
-SKIP_FILES = ["*.pyc", "*.sqlite3*", ".env*", "*.zip", "*.log"]
+SKIP_FILES = ["*.pyc", "*.sqlite3*", ".env*", "*.zip", "*.log", "local_settings.example.py"]
 
 
 def wanted(path):
@@ -52,6 +56,9 @@ def main():
         shutil.rmtree(TARGET)
         sys.exit(f"Cancelado: arquivos que não podem ir para o app: {bad[:3]}")
     print(f"Código do sistema copiado para o app: {count} arquivos em {TARGET}")
+    if not (TARGET / "expensemanager" / "local_settings.py").exists():
+        print("Aviso: sem expensemanager/local_settings.py o app não sabe o endereço do site para a conta online; "
+              "a pessoa terá de digitar em Avançado. Copie de local_settings.example.py e preencha SYNC_SERVER_URL.")
 
 
 if __name__ == "__main__":

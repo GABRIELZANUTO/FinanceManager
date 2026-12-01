@@ -192,4 +192,11 @@ class PrivacyPageTests(AppTestCase):
         r = self.client.get("/privacidade/")
         self.assertEqual(r.status_code, 200)
         self.assertContains(r, "somente no seu celular")
-        self.assertContains(r, "Nenhum.")
+        self.assertContains(r, "Sem conta online: nenhum.")
+
+    def test_explains_the_online_account_and_how_to_delete_it(self):
+        # Google Play: the data safety answers and the account deletion link point to this page.
+        r = self.client.get("/privacidade/")
+        self.assertContains(r, "conectar uma conta online")
+        self.assertContains(r, 'id="excluir-conta"')
+        self.assertContains(r, "Excluir conta online")

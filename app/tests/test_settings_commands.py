@@ -111,7 +111,8 @@ class ProductionSettingsTests(unittest.TestCase):
 
 class RepositoryHygieneTests(SimpleTestCase):
     def tracked_text_files(self):
-        skip = {".git", "__pycache__", "staticfiles", ".venv", "venv", "node_modules"}
+        # build, .gradle and .kotlin: what the Android build generates (android/), not code of this repository.
+        skip = {".git", "__pycache__", "staticfiles", ".venv", "venv", "node_modules", "build", ".gradle", ".kotlin"}
         for path in ROOT.rglob("*"):
             if path.is_file() and not (set(path.relative_to(ROOT).parts) & skip) and path.suffix in {".py", ".js", ".css", ".html", ".md", ".txt", ".yml", ".sh", ".svg", ".json", ".example"}:
                 if path.name == "sprite.svg" or path.name == "LICENSE":

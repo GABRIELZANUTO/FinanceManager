@@ -8,7 +8,8 @@ from .sync import views as sync_views
 from . import urls as screen_urls
 
 SCREEN_ONLY = {"api_onboarding", "api_sample_data", "api_suggest", "api_tokens", "api_token", "api_sync_status", "api_sync_run",
-               "api_sync_local", "api_sync_login", "api_sync_logout", "api_sync_details", "api_sync_resolve"}
+               "api_sync_local", "api_sync_login", "api_sync_logout", "api_sync_details", "api_sync_resolve",
+               "api_sync_delete_account"}
 
 urlpatterns = [
     path("auth/token/", api_auth.token, name="v1_auth_token"),

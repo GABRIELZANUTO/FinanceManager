@@ -19,6 +19,10 @@
     <p data-sync="error" class="notice error" hidden></p>
     <p class="actions"><button class="btn btn-primary" type="button" data-sync-now>Sincronizar agora</button>
       <button class="btn" type="button" data-sync-logout>Sair da conta</button></p>
+    <details class="more"><summary>Excluir conta online</summary>
+      <p class="muted small">Apaga a conta online e todos os dados dela no servidor, para sempre. Os outros aparelhos conectados a ela deixam de sincronizar.</p>
+      <p class="actions"><button class="btn btn-danger" type="button" data-sync-delete>Excluir conta online</button></p>
+    </details>
   </section>
 
   <section class="card" id="sync-lists" hidden>
@@ -43,6 +47,20 @@
       <button class="btn btn-danger" type="submit" value="wipe">Apagar os dados deste celular</button>
       <button class="btn btn-primary" type="submit" value="keep">Manter os dados neste celular</button>
     </div>
+  </form>
+</dialog>
+
+<dialog id="delete-online-dialog" aria-labelledby="delete-online-title">
+  <form id="delete-online-form" method="dialog" novalidate>
+    <div class="dialog-head"><h2 id="delete-online-title">Excluir conta online</h2>
+      <button class="icon-btn" type="button" data-close aria-label="Fechar">{% icon "x" %}</button></div>
+    <div class="dialog-body">
+      <div class="form-error" data-form-error role="alert" hidden></div>
+      <p>A conta <strong data-sync="username"></strong> e todos os dados dela no servidor serão apagados. Isso não pode ser desfeito.</p>
+      <div class="field"><label for="do-pass">Senha da conta online</label><input id="do-pass" name="password" type="password" autocomplete="current-password" required><p class="field-error" data-error-for="password"></p></div>
+      <div class="field"><label class="check"><input type="checkbox" name="keep" checked> Manter uma cópia dos dados neste celular</label></div>
+    </div>
+    <div class="dialog-foot"><button class="btn" type="button" data-close>Cancelar</button><button class="btn btn-danger" type="submit" data-submit>Excluir para sempre</button></div>
   </form>
 </dialog>
 {% endblock %}

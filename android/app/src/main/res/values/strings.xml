@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Finanças Pessoais</string>
+    <string name="start_failed">Não foi possível abrir o aplicativo.</string>
+    <string name="try_again">Tentar de novo</string>
+    <string name="saved">Arquivo salvo.</string>
+    <string name="save_failed">Não foi possível salvar o arquivo.</string>
+    <string name="no_app_for_link">Nenhum aplicativo neste celular abre este link.</string>
+</resources>

@@ -30,10 +30,21 @@ discloud.config
 discloud-publicar/
 *.zip
 
-# Android signing (if ever copied here)
+# Android signing (upload key: keep a safe copy outside the repository, see android/LEIA-ME.md)
 *.jks
 *.keystore
 keystore.properties
+
+# Android build (the Python code in src/main/python is copied by scripts/montar_android.py)
+android/.gradle/
+android/.kotlin/
+android/build/
+android/app/build/
+android/local.properties
+android/app/src/main/python/
+android/app/release/
+*.aab
+*.apk
 
 # Editors and logs
 .vscode/

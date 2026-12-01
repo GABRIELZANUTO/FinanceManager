@@ -202,4 +202,25 @@ if (page) {
     }, { once: true });
     openDialog(dialog);
   });
+
+  // Excluir conta online: Google Play asks apps that create accounts to let people delete them here.
+  const deleteDialog = document.getElementById('delete-online-dialog');
+  const deleteForm = document.getElementById('delete-online-form');
+  $('[data-sync-delete]').addEventListener('click', () => {
+    deleteForm.reset();
+    clearErrors(deleteForm);
+    $('[data-sync="username"]', deleteDialog).textContent = $('[data-sync="username"]').textContent;
+    openDialog(deleteDialog, '#do-pass');
+  });
+  deleteForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    clearErrors(deleteForm);
+    const data = formData(deleteForm);
+    try {
+      await withBusy($('[data-submit]', deleteForm), () => api('/api/sync/delete-account/', { method: 'POST', body: data }));
+      deleteDialog.close();
+      toast('A conta online foi excluída.');
+      load();
+    } catch (error) { showErrors(deleteForm, error); }
+  });
 }

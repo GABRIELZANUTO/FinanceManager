@@ -82,7 +82,7 @@ def logout_view(request):
     return redirect(settings.LOGOUT_REDIRECT_URL)
 
 
-PRIVACY_UPDATED = datetime.date(2026, 11, 13)
+PRIVACY_UPDATED = datetime.date(2026, 11, 21)
 
 
 @require_GET

@@ -85,6 +85,12 @@ def run(cmd):
     if name == "resolve":
         client.resolve(SyncConflict.objects.get(pk=cmd["id"]), cmd["resolution"])
         return {"summary": client.run_cycle(force=True)}
+    if name == "delete_account":
+        try:
+            client.delete_account(cmd["password"], keep_data=cmd.get("keep", True))
+        except client.ServerSaid as exc:
+            return {"refused": exc.status}
+        return {}
     if name == "status":
         state = SyncState.get()
         return {**client.status(), "cursor": state.cursor}

@@ -575,6 +575,19 @@ def logout(keep_data=True):
     set_connected(False)
 
 
+def delete_account(password, keep_data=True):
+    """Delete the online account this phone is connected to, with everything in it (Google Play
+    asks apps that create accounts to offer this inside the app). The server checks the password;
+    then the phone leaves the account, keeping its own copy of the data or not."""
+    config = load_config()
+    if not config.get("token"):
+        raise ValueError("Este celular não está conectado a uma conta online.")
+    http("DELETE", "/api/v1/me/", {"password": password}, config=config)
+    # The key went away with the account: no revoke call, only the local part of logout.
+    clear_config()
+    logout(keep_data=keep_data)
+
+
 def status():
     from . import outbox
     state = SyncState.get()

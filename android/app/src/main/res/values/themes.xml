@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The screens are light only (app.css): light theme even with the phone in dark mode. -->
+    <style name="Theme.Financas" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/surface</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:colorPrimary">@color/accent</item>
+        <item name="android:forceDarkAllowed">false</item>
+    </style>
+
+    <!-- Splash while Python and the database start (first opening takes a few seconds). -->
+    <style name="Theme.Financas.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/accent</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.Financas</item>
+    </style>
+</resources>

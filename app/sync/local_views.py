@@ -125,6 +125,26 @@ def logout(request):
     return JsonResponse({"ok": True, **client.status()})
 
 
+@api("POST")
+def delete_account(request):
+    """Excluir conta online: the account and all its data on the server; asks for its password."""
+    _app_only()
+    data = body(request)
+    password = str(data.get("password") or "")
+    if not password:
+        raise ApiError("Digite a senha da conta online.", 422, {"password": ["Digite a senha da conta online."]})
+    try:
+        client.delete_account(password, keep_data=data.get("keep", True) is not False)
+    except ValueError as exc:
+        raise ApiError(str(exc), 409) from None
+    except client.Offline:
+        raise ApiError("Não foi possível falar com o servidor. Confira a internet e tente de novo.", 503) from None
+    except client.ServerSaid as exc:
+        message = exc.data.get("message") or "O servidor recusou."
+        raise ApiError(message, 422 if exc.status == 403 else 400, {"password": [message]} if exc.status == 403 else {}) from None
+    return JsonResponse({"ok": True, **client.status()})
+
+
 @api("GET")
 def details(request):
     """Pendentes, Conflitos e erros, Histórico."""

@@ -93,8 +93,8 @@ Capturas feitas com os dados de demonstração (`python manage.py seed_demo`); p
 - Segunda moeda opcional no Painel, com cotação digitada por você.
 
 **Site, celular e sincronização**
-- **Aplicativo Android** (projeto separado) que roda este mesmo código no celular: os dados ficam no aparelho e tudo
-  funciona sem internet.
+- **Aplicativo Android** (pasta `android/`, pronto para o Google Play) que roda este mesmo código no celular: os dados
+  ficam no aparelho e tudo funciona sem internet. A conta online pode ser criada e excluída pelo próprio app.
 - **Sincronização** entre o celular e o site: o que você lança offline fica numa fila e vai para o site quando a internet
   volta. Mudanças em campos diferentes do mesmo registro se juntam sozinhas; quando os dois lados mudam a mesma coisa, o
   conflito aparece para você escolher ("usar a deste celular", "usar a do servidor", "lançar manualmente").
@@ -186,6 +186,20 @@ O que é só da sua instalação e não deve ir para o git (o site padrão do ap
   produção o próprio site envia um backup por dia. Para restaurar: `python manage.py loaddata banco.json` num banco novo
   já migrado.
 
+## Aplicativo Android e Google Play
+
+O projeto Android fica em `android/` (Chaquopy embute o Python; uma WebView mostra as telas servidas pelo próprio
+celular). Para gerar o pacote do Google Play:
+
+```bash
+cd android
+./gradlew bundleRelease     # sai em app/build/outputs/bundle/release/app-release.aab
+```
+
+O passo a passo completo, com a chave de assinatura, o endereço do site, as respostas do Play Console (segurança dos
+dados, exclusão de conta, classificação) e as imagens da loja (`docs/play-store/`), está em
+[android/LEIA-ME.md](android/LEIA-ME.md).
+
 ## Segurança
 
 - A chave secreta nunca fica no código. `SECRET_KEY` é obrigatória, a não ser com `DEBUG=1`.
@@ -246,7 +260,8 @@ app/
   tests/
 scripts/             bootstrap.sh, montar_android.py, montar_discloud.py, gerar_openapi.py,
                      autorizar_google_drive.py, check_hygiene.sh, capture_screenshots.py, build_icons.py
-docs/screenshots/
+android/             aplicativo Android (Gradle, Chaquopy, MainActivity.java); veja android/LEIA-ME.md
+docs/screenshots/    docs/play-store/ (ícone, gráfico de recursos, capturas e textos da loja)
 ```
 
 ## Testes

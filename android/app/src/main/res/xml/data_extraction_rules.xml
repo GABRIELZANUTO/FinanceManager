@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 and newer. The person's data (files/dados: the database and the sync settings)
+     goes to the Android backup and to a new phone; the secret key is made again there, and the
+     Python files are extracted again from the app. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="file" path="dados/" />
+        <exclude domain="file" path="dados/secret_key.txt" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="file" path="dados/" />
+        <exclude domain="file" path="dados/secret_key.txt" />
+    </device-transfer>
+</data-extraction-rules>
