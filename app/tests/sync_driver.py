@@ -15,7 +15,7 @@ def setup(folder):
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     os.environ.update({
-        "DJANGO_SETTINGS_MODULE": "expensemanager.settings", "APP_MODE": "1", "DEBUG": "0",
+        "DJANGO_SETTINGS_MODULE": "expensemanager.settings", "APP_MODE": "1", "DEBUG": "0", "CLOUD_SYNC": "1",
         "SECRET_KEY": secrets.token_urlsafe(40), "DATABASE_PATH": str(folder / "celular.sqlite3"),
         "APP_TOKEN": "teste", "TIME_ZONE": "America/Sao_Paulo", "LANGUAGE_CODE": "pt-br", "DEVICE_NAME": "Celular de teste",
     })

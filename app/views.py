@@ -88,7 +88,9 @@ PRIVACY_UPDATED = datetime.date(2026, 11, 21)
 @require_GET
 def privacy(request):
     """Privacy policy of the Android app (public: the Play Store links to it)."""
-    return render(request, "app/privacy.html", {"updated": PRIVACY_UPDATED,
+    # Without cloud sync the published app keeps everything on the phone: a different statement.
+    template = "app/privacy.html" if settings.CLOUD_SYNC else "app/privacy_offline.html"
+    return render(request, template, {"updated": PRIVACY_UPDATED,
                                                 "contact": os.environ.get("PRIVACY_CONTACT", "").strip()})
 
 

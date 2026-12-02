@@ -40,7 +40,7 @@ print("settings", "Alterar senha" in html, "Excluir minha conta" in html, "Apaga
 class LocalAppTests(unittest.TestCase):
     def test_app_mode_needs_the_launch_token_and_has_one_user(self):
         env = {k: v for k, v in os.environ.items() if k not in ("SECRET_KEY", "DEBUG", "DATABASE_PATH", "APP_MODE")}
-        env.update(PYTHONPATH=str(ROOT), PYTHONDONTWRITEBYTECODE="1")
+        env.update(PYTHONPATH=str(ROOT), PYTHONDONTWRITEBYTECODE="1", CLOUD_SYNC="1")
         with tempfile.TemporaryDirectory() as folder:
             run = subprocess.run([sys.executable, "-c", SCRIPT, folder], cwd=ROOT, env=env, capture_output=True,
                                  text=True, timeout=180)

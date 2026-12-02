@@ -11,6 +11,8 @@ scope drive.file: the app only sees the files it created). Plain urllib, no new 
 Settings (environment): GDRIVE_CLIENT_ID, GDRIVE_CLIENT_SECRET, GDRIVE_REFRESH_TOKEN, optional
 GDRIVE_FOLDER (folder name), GDRIVE_KEEP (how many zips to keep, default 30) and
 GDRIVE_BACKUP_HOUR (local hour after which the day's backup runs, default 3).
+The daily thread only starts with GDRIVE_BACKUP_ENABLED=1 (default 0); "manage.py backup_drive"
+always works by hand.
 Get the refresh token once with scripts/autorizar_google_drive.py.
 """
 import io
@@ -71,7 +73,7 @@ def build_zip(now=None):
     now = now or timezone.localtime()
     dump = io.StringIO()
     call_command("dumpdata", exclude=["sessions", "contenttypes", "auth.permission", "admin.logentry"],
-                 natural_foreign=True, indent=None, stdout=dump)
+                 natural_foreign=True, indent=None, use_base_manager=True, stdout=dump)
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
         archive.writestr("banco.json", dump.getvalue())
@@ -225,9 +227,14 @@ def _loop():
 _started = {"thread": None}
 
 
+def daily_enabled():
+    return os.environ.get("GDRIVE_BACKUP_ENABLED", "0").strip().lower() in ("1", "true", "yes", "on")
+
+
 def start_daily():
-    """Called by the WSGI entry point (the server only); does nothing without the settings."""
-    if _started["thread"] is not None or not configured() or settings.APP_MODE:
+    """Called by the WSGI entry point (the server only); does nothing without the settings or
+    when GDRIVE_BACKUP_ENABLED is not 1."""
+    if _started["thread"] is not None or not daily_enabled() or not configured() or settings.APP_MODE:
         return
     thread = threading.Thread(target=_loop, name="backup-drive", daemon=True)
     _started["thread"] = thread

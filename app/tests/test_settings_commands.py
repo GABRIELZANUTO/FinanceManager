@@ -142,7 +142,8 @@ class RepositoryHygieneTests(SimpleTestCase):
         text = (ROOT / "requirements.txt").read_text(encoding="utf-8")
         lines = [l for l in text.splitlines() if l.strip() and not l.startswith("#")]
         # Django, the SDK used to read PDF statements, and the production server pieces.
-        self.assertEqual(lines, ["Django>=4.2,<6", "anthropic>=2,<3", "gunicorn>=23,<24", "whitenoise>=6,<7"])
+        self.assertEqual(lines, ["Django>=4.2,<6", "anthropic>=2,<3", "gunicorn>=23,<24", "whitenoise>=6,<7",
+                                 "psycopg[binary]>=3.2,<4"])
 
     def test_no_third_party_urls_in_templates_or_static(self):
         import re

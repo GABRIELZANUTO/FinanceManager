@@ -1,10 +1,10 @@
 """/api/v1/sync/: thin views over app/sync/server.py (contract in the plan, Alteração 2)."""
-from django.conf import settings
 from django.http import JsonResponse
 from django.utils import timezone
 from django.views.decorators.gzip import gzip_page
 
 from app.api import ApiError, api, body
+from app.billing import services as billing
 from app.models import ApiToken, Profile
 
 from . import server
@@ -14,7 +14,9 @@ MIN_PROTOCOL = 1      # older phones get 426 "Atualize o aplicativo"
 PUSH_MAX_BODY = 2 * 1024 * 1024
 
 
-def _checks(request):
+def _checks(request, write=False):
+    """Protocol version, then the plan: no plan (402 plan_required), or a plan that ended and only
+    allows downloading (402 plan_expired on a push). Returns (profile, entitlement)."""
     raw = request.META.get("HTTP_X_SYNC_VERSION", str(PROTOCOL))
     try:
         version = int(raw)
@@ -23,12 +25,15 @@ def _checks(request):
     if version < MIN_PROTOCOL:
         raise ApiError("Atualize o aplicativo para sincronizar.", 426, code="upgrade_required")
     profile = Profile.objects.get(user=request.user)
-    if settings.SYNC_REQUIRE_PLAN and profile.plan != "sync":
+    ent = billing.current(request.user)
+    if not ent["can_sync"]:
         raise ApiError("A sincronização não está disponível no seu plano.", 402, code="plan_required")
+    if write and not ent["can_push"]:
+        raise ApiError(billing.read_only_message(ent), 402, code="plan_expired")
     token = getattr(request, "api_token", None)
     if token is not None:
         ApiToken.objects.filter(pk=token.pk).update(last_sync_at=timezone.now())
-    return profile
+    return profile, ent
 
 
 def _int(value, default, low, high):
@@ -41,7 +46,7 @@ def _int(value, default, low, high):
 @gzip_page
 @api("POST", scope="sync", max_body=PUSH_MAX_BODY)
 def push(request):
-    profile = _checks(request)
+    profile, ent = _checks(request, write=True)
     data = body(request)
     ops = data.get("ops")
     if not isinstance(ops, list) or len(ops) > server.MAX_OPS:
@@ -49,13 +54,17 @@ def push(request):
     epoch = data.get("epoch")
     if epoch is not None and epoch != profile.sync_epoch:
         raise ApiError("Os dados da conta foram restaurados de um backup: baixe tudo de novo.", 409, code="epoch_changed")
-    return JsonResponse({"ok": True, "results": server.push(request.user, ops), "epoch": profile.sync_epoch})
+    block_create = billing.over_quota(request.user, ent)
+    results = server.push(request.user, ops, block_create=block_create)
+    if any(r.get("status") in ("applied", "merged", "remap") for r in results):
+        billing.after_write(request.user)
+    return JsonResponse({"ok": True, "results": results, "epoch": profile.sync_epoch})
 
 
 @gzip_page
 @api("GET", scope="sync")
 def pull(request):
-    profile = _checks(request)
+    profile, _ = _checks(request)
     cursor = _int(request.GET.get("cursor"), 0, 0, 2 ** 62)
     limit = _int(request.GET.get("limit"), 500, 1, 500)
     return JsonResponse({"ok": True, "epoch": profile.sync_epoch, **server.pull(request.user, cursor, limit)})

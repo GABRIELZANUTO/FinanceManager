@@ -27,7 +27,7 @@ REASONS = {
 
 
 def _app_only():
-    if not settings.APP_MODE:
+    if not (settings.APP_MODE and settings.CLOUD_SYNC):
         raise Http404
 
 
@@ -188,7 +188,7 @@ def resolve(request, pk):
 
 def first_run_redirect(request):
     """The phone's first opening (no choice made, no data yet) goes to the start page."""
-    if not settings.APP_MODE:
+    if not (settings.APP_MODE and settings.CLOUD_SYNC):
         return None
     state = SyncState.get()
     if state.mode == "" and not client.local_has_data(request.user):

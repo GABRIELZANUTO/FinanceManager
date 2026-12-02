@@ -14,41 +14,63 @@
       <div class="brand"><span class="brand-mark" aria-hidden="true">F</span>Finanças Pessoais</div>
       <article class="card privacy">
         <h1>Política de privacidade</h1>
-        <p class="muted small">Aplicativo Finanças Pessoais para Android. Última atualização: {{ updated|date:"d/m/Y" }}.</p>
+        <p class="muted small">Aplicativo Finanças Pessoais para Android e site Finanças Pessoais. Última atualização: {{ updated|date:"d/m/Y" }}.</p>
 
         <h2>Resumo</h2>
-        <p>Por padrão, os seus dados financeiros ficam <strong>somente no seu celular</strong>: o aplicativo funciona sem cadastro e sem internet. Ele não mostra anúncios, não usa ferramentas de rastreamento ou de análise de uso e não vende nem compartilha dados com terceiros.</p>
-        <p>Se você quiser, pode <strong>conectar uma conta online</strong> para ver os mesmos dados no site e em outros aparelhos. Só nesse caso os seus dados saem do celular, e apenas para o servidor dessa conta.</p>
+        <p>Você escolhe como usar o aplicativo:</p>
+        <ul>
+          <li><strong>Só no celular:</strong> os seus dados financeiros ficam <strong>somente no seu aparelho</strong>. Nada é enviado para servidores, e não é preciso criar conta.</li>
+          <li><strong>Com uma conta online:</strong> os seus dados ficam no celular e também no nosso servidor, para você vê-los no site e em outros aparelhos (sincronização).</li>
+        </ul>
+        <p>Em nenhum dos dois casos o aplicativo mostra anúncios, usa ferramentas de rastreamento ou de análise de uso, ou vende e compartilha os seus dados com terceiros.</p>
 
-        <h2>Que dados o aplicativo guarda</h2>
-        <p>Tudo o que você mesmo registra: contas, transações, categorias, orçamentos, metas, contas recorrentes, dívidas e divisões, faturas de cartão importadas e as suas configurações. Esses dados ficam num banco de dados na área privada do aplicativo no seu aparelho, que outros aplicativos não conseguem ler.</p>
+        <h2>Que dados guardamos</h2>
+        <p><strong>No celular (sempre):</strong> tudo o que você registra: contas, transações, categorias, orçamentos, metas, contas recorrentes, dívidas e divisões, faturas de cartão importadas e as suas configurações. Esses dados ficam na área privada do aplicativo, que outros aplicativos não conseguem ler.</p>
+        <p><strong>No servidor (só com conta online):</strong></p>
+        <ul>
+          <li><strong>Dados da conta:</strong> nome, nome de usuário, e-mail e a senha, guardada apenas de forma cifrada (nunca a senha em si);</li>
+          <li><strong>Os seus registros financeiros</strong>, os mesmos listados acima, para que apareçam no site e nos seus aparelhos;</li>
+          <li><strong>Aparelhos conectados:</strong> o nome do aparelho (por exemplo, "Samsung SM-A155M"), que aparece como "alterado por" nos registros, a data do último uso e da última sincronização, e uma chave de acesso guardada apenas de forma cifrada;</li>
+          <li><strong>Registros técnicos</strong> do servidor (endereço de rede e data de acesso), usados só para segurança, como limitar tentativas de senha.</li>
+        </ul>
+        <p>Não coletamos localização, contatos, fotos, câmera, microfone, identificador de publicidade nem dados de outros aplicativos.</p>
 
-        <h2>Que dados coletamos</h2>
-        <p><strong>Sem conta online: nenhum.</strong> Nós não recebemos, não vemos e não temos acesso a nenhuma informação sua.</p>
-        <p><strong>Com conta online (opcional):</strong> para criar a conta, o aplicativo envia o nome, o usuário, o e-mail e a senha que você digitar. Depois disso, os dados financeiros que você registra são enviados ao servidor da conta para ficarem iguais em todos os seus aparelhos, junto com o modelo do celular (por exemplo, "Samsung SM-A155M"), que aparece como "alterado por" nos registros. Tudo trafega com criptografia (HTTPS). A senha não fica guardada no celular: ele recebe uma chave de acesso só dele, que você pode revogar no site. Esses dados são usados apenas para guardar e sincronizar as suas informações, nunca para publicidade, e não são compartilhados nem vendidos.</p>
+        <h2>Para que usamos</h2>
+        <p>Somente para fazer o aplicativo funcionar: guardar os seus dados, mostrá-los a você no site e nos seus aparelhos, manter a sua conta segura e responder quando você pedir ajuda. Não usamos os seus dados para publicidade nem para criar perfis.</p>
+
+        <h2>Com quem compartilhamos</h2>
+        <p>Com ninguém. Os dados ficam no servidor que contratamos para hospedar o site (Discloud), que só os armazena para nós. Se no futuro houver assinatura paga, o pagamento será processado pela Google Play; nós recebemos apenas a situação da assinatura (ativa, cancelada ou vencida), nunca os dados do seu cartão.</p>
+
+        <h2>Segurança</h2>
+        <p>Toda comunicação entre o aplicativo, o site e o servidor é criptografada (HTTPS). As senhas e as chaves de acesso dos aparelhos são guardadas apenas de forma cifrada. Cada pessoa só consegue ver os próprios dados. A chave de acesso do aparelho fica fora do backup automático do Android.</p>
 
         <h2>Arquivos que você escolhe</h2>
-        <p>Quando você importa uma fatura (CSV ou PDF) ou restaura um backup, o aplicativo lê apenas o arquivo que você escolheu, no próprio aparelho. Quando você exporta um CSV ou baixa um backup, o Android pergunta onde salvar o arquivo; o que fazer com ele depois é decisão sua.</p>
+        <p>Quando você importa uma fatura (CSV ou PDF) ou restaura um backup, o aplicativo lê apenas o arquivo que você escolheu. Quando você exporta um CSV ou baixa um backup, o arquivo é salvo no seu aparelho; o que fazer com ele depois é decisão sua.</p>
 
         <h2>Backup do Android</h2>
-        <p>Se o backup do Android estiver ligado no seu aparelho, o próprio sistema pode incluir os dados do aplicativo no backup da sua conta Google, para restaurá-los num celular novo. Esse backup é feito e controlado pelo Android e pela sua conta Google, não por nós; você pode desligá-lo nas configurações do celular.</p>
+        <p>Se o backup do Android estiver ligado, o próprio sistema pode incluir os dados do aplicativo no backup da sua conta Google, para restaurá-los num celular novo. Esse backup é feito e controlado pelo Android e pela sua conta Google; você pode desligá-lo nas configurações do celular.</p>
 
         <h2>Permissões</h2>
-        <p>O aplicativo usa a permissão de internet, necessária para o funcionamento interno dele no próprio aparelho (as telas conversam com o sistema que roda no celular) e, se você conectar uma conta online, para sincronizar com ela. Também consulta o estado da conexão, para sincronizar quando a internet volta. Ele não pede acesso a contatos, localização, câmera, microfone ou arquivos além dos que você escolher.</p>
+        <p>O aplicativo usa apenas a internet (para o funcionamento interno e para a conta online) e o estado da rede (para saber quando a conexão volta e enviar o que você registrou sem internet). Ele não pede acesso a contatos, localização, câmera, microfone ou arquivos além dos que você escolher.</p>
 
-        <h2>Apagar os seus dados</h2>
-        <p>Em <strong>Configurações &gt; Apagar todos os meus dados</strong> você apaga tudo o que está no aplicativo. Desinstalar o aplicativo também apaga os dados do aparelho. Antes de apagar, você pode baixar um backup em <strong>Backup</strong>.</p>
+        <h2>Por quanto tempo guardamos</h2>
+        <p>Enquanto a sua conta online existir. Se você sair da conta no celular, os dados continuam no servidor até você excluir a conta. As cópias de segurança do servidor são apagadas em até 30 dias depois da exclusão.</p>
 
-        <h2 id="excluir-conta">Excluir a conta online</h2>
-        <p>Se você criou uma conta online, pode excluí-la a qualquer momento, junto com todos os dados dela no servidor:</p>
+        <h2 id="excluir-conta">Como excluir a sua conta e os seus dados</h2>
+        <p><strong>Conta online</strong> (apaga a conta e todos os dados dela no servidor, de forma definitiva):</p>
         <ul>
-          <li><strong>No aplicativo:</strong> abra <strong>Sincronização</strong>, toque em <strong>Excluir conta online</strong> e confirme com a senha da conta. Você escolhe se mantém ou não uma cópia dos dados no celular.</li>
-          <li><strong>No site:</strong> entre na sua conta, abra <strong>Configurações</strong> e use <strong>Excluir minha conta</strong>.</li>
+          <li><strong>No aplicativo:</strong> abra o menu, toque em <strong>Sincronização</strong> e toque em <strong>Excluir conta online</strong>. Confirme com a senha da conta. Você escolhe se mantém ou não uma cópia dos dados no celular.</li>
+          <li><strong>No site:</strong> entre na sua conta, abra <strong>Configurações</strong>, vá até <strong>Excluir minha conta</strong>, digite o seu nome de usuário e a sua senha e confirme.</li>
+          <li><strong>Sem acesso ao aplicativo nem ao site:</strong> {% if contact %}escreva para <a href="mailto:{{ contact }}">{{ contact }}</a>{% else %}use o e-mail de contato informado na página do aplicativo na Google Play{% endif %} a partir do e-mail cadastrado, pedindo a exclusão. Respondemos e excluímos em até 15 dias.</li>
         </ul>
-        <p>A exclusão é imediata e definitiva: a conta, as transações, as configurações e as chaves de acesso dos aparelhos são apagadas do servidor e não podem ser recuperadas. Os backups automáticos do servidor que ainda contenham esses dados são descartados em até 30 dias.</p>
+        <p>A conta e os dados são apagados na hora. Só as cópias de segurança do servidor podem levar até 30 dias para sumir.</p>
+        <p><strong>Só os dados do celular:</strong> em <strong>Configurações &gt; Apagar todos os meus dados</strong>, ou desinstalando o aplicativo. Antes, você pode baixar um backup em <strong>Backup</strong>.</p>
 
         <h2>Crianças</h2>
         <p>O aplicativo é destinado a maiores de 18 anos e não é direcionado a crianças.</p>
+
+        <h2>Seus direitos (LGPD)</h2>
+        <p>Você pode, a qualquer momento, consultar, corrigir, baixar (em <strong>Backup</strong>) e excluir os seus dados, como descrito acima, e pedir informações sobre o tratamento deles pelo contato abaixo.</p>
 
         <h2>Mudanças nesta política</h2>
         <p>Se esta política mudar, a nova versão será publicada nesta página antes de valer, com a data de atualização acima.</p>

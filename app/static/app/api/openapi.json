@@ -1612,6 +1612,20 @@
      }
     }
    }
+  },
+  "/api/v1/billing/status/": {
+   "get": {
+    "operationId": "billing_status_get",
+    "summary": "Plano, limites, consumo e últimos 30 eventos da assinatura",
+    "responses": {
+     "200": {
+      "description": "ok: true e os dados"
+     },
+     "4XX": {
+      "description": "ok: false, message, errors e code"
+     }
+    }
+   }
   }
  }
 }

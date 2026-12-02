@@ -17,7 +17,7 @@
       <button class="icon-btn" type="button" id="nav-toggle" aria-controls="sidebar" aria-expanded="false" aria-label="Abrir menu">{% icon "menu" %}</button>
       <a class="brand" href="{% url 'dashboard' %}"><span class="brand-mark" aria-hidden="true">F</span>Finanças Pessoais</a>
       <button class="icon-btn" type="button" data-open-search aria-label="Buscar">{% icon "search" %}</button>
-      {% if app_mode %}<a class="icon-btn bell sync-indicator" id="sync-indicator" href="{% url 'sync' %}" aria-label="Sincronização" hidden>{% icon "rotate-ccw" %}<span class="badge" hidden></span></a>{% endif %}
+      {% if cloud_sync %}<a class="icon-btn bell sync-indicator" id="sync-indicator" href="{% url 'sync' %}" aria-label="Sincronização" hidden>{% icon "rotate-ccw" %}<span class="badge" hidden></span></a>{% endif %}
       <a class="icon-btn bell" href="{% url 'dashboard' %}#alerts" aria-label="Alertas" data-bell>{% icon "bell" %}<span class="badge" data-bell-count hidden></span></a>
     </header>
     <aside class="sidebar" id="sidebar" aria-label="Menu lateral">
@@ -66,7 +66,7 @@
             {% include "app/_navlink.html" with url="settings" label="Configurações" icon="sliders-horizontal" %}
             {% include "app/_navlink.html" with url="categories" label="Categorias e regras" icon="tags" %}
             {% include "app/_navlink.html" with url="backup" label="Backup" icon="database" %}
-            {% if app_mode %}{% include "app/_navlink.html" with url="sync" label="Sincronização" icon="rotate-ccw" %}{% endif %}
+            {% if cloud_sync %}{% include "app/_navlink.html" with url="sync" label="Sincronização" icon="rotate-ccw" %}{% endif %}
           </div>
         </div>
       </nav>
@@ -82,6 +82,7 @@
       {% if messages %}
       <ul class="flash" data-flash>{% for m in messages %}<li class="notice {{ m.tags }}" data-level="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>
       {% endif %}
+      {% if billing_notice %}<p class="notice warn" role="status">{{ billing_notice }}</p>{% endif %}
       <div class="page-head">
         <div>
           <h1>{% block heading %}{% endblock %}</h1>
@@ -102,7 +103,7 @@
   </div>
 
   {% include "app/_dialogs.html" %}
-  {% if app_mode %}<dialog id="sync-busy" class="sync-busy" aria-labelledby="sync-busy-title" aria-describedby="sync-busy-text" data-no-confirm>
+  {% if cloud_sync %}<dialog id="sync-busy" class="sync-busy" aria-labelledby="sync-busy-title" aria-describedby="sync-busy-text" data-no-confirm>
     <div class="sync-busy-box">
       <span class="spinner" aria-hidden="true"></span>
       <h2 id="sync-busy-title">Sincronizando seus dados</h2>
@@ -113,7 +114,7 @@
   <div id="toasts" role="status" aria-live="polite" aria-atomic="false"></div>
   {{ money_config|json_script:"money-config" }}
   <script type="module" src="{% static 'app/js/layout.js' %}?v={{ asset_version }}"></script>
-  {% if app_mode %}<script type="module" src="{% static 'app/js/sync-indicator.js' %}?v={{ asset_version }}"></script>{% endif %}
+  {% if cloud_sync %}<script type="module" src="{% static 'app/js/sync-indicator.js' %}?v={{ asset_version }}"></script>{% endif %}
   {% block scripts %}{% endblock %}
 </body>
 </html>

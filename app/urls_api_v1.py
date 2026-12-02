@@ -4,6 +4,7 @@ Authorization header). Screen-only helpers stay out. A breaking change to these 
 from django.urls import path
 
 from . import api_auth, api_docs
+from .billing import views as billing_views
 from .sync import views as sync_views
 from . import urls as screen_urls
 
@@ -24,6 +25,7 @@ urlpatterns = [
     path("sync/pull/", sync_views.pull, name="v1_sync_pull"),
     path("sync/snapshot/", sync_views.snapshot, name="v1_sync_snapshot"),
     path("sync/object/", sync_views.one, name="v1_sync_object"),
+    path("billing/status/", billing_views.status, name="v1_billing_status"),
     path("openapi.json", api_docs.openapi, name="v1_openapi"),
     path("docs/", api_docs.docs, name="v1_docs"),
 ]

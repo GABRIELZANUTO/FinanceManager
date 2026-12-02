@@ -33,6 +33,7 @@ SUMMARIES = {
     "sync_pull": "Sincronização: o que mudou desde o cursor",
     "sync_snapshot": "Sincronização: download completo, em páginas",
     "sync_object": "Sincronização: um registro pelo uid",
+    "billing_status": "Plano, limites, consumo e últimos 30 eventos da assinatura",
     "me_wipe": "Apaga todos os dados da conta (pede a senha)",
     "me_delete": "Exclui a conta online e todos os dados (pede a senha)",
     "openapi": "Este documento",

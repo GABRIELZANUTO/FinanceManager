@@ -4,6 +4,9 @@ Este projeto Android roda o mesmo código Django do site dentro do celular: o Ch
 `expensemanager/localserver.py` serve as telas em `127.0.0.1` e o `MainActivity.java` mostra essas telas numa WebView.
 Os dados ficam na área privada do app (`files/dados/`), e tudo funciona sem internet.
 
+> **Versão atual: só no celular** (`CLOUD_SYNC` desligado, o padrão). Onde este texto fala de conta online, vale:
+> sem criação de conta, sem exclusão de conta a declarar, e em "Segurança dos dados" o app **não coleta nem compartilha dados**.
+
 ## O que precisa estar instalado
 
 - JDK 17 ou mais novo

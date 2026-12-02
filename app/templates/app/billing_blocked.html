@@ -1,0 +1,9 @@
+{% extends "app/base.html" %}
+{% block title %}Plano{% endblock %}
+{% block heading %}Não foi possível salvar{% endblock %}
+{% block content %}
+<section class="card" role="alert">
+  <p>{{ message }}</p>
+  <p><a class="btn" href="{% url 'dashboard' %}">Voltar ao início</a></p>
+</section>
+{% endblock %}

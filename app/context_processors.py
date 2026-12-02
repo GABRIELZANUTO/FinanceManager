@@ -2,6 +2,7 @@ from pathlib import Path
 
 from django.conf import settings
 from django.templatetags.static import static
+from django.utils import timezone
 
 from . import services
 
@@ -14,6 +15,20 @@ def asset_version():
         return str(int(max(p.stat().st_mtime for p in STATIC_APP.rglob("*") if p.suffix in (".js", ".css"))))
     except (ValueError, OSError):
         return "1"
+
+
+def billing_notice(user):
+    """A line for the top of every page when the plan needs attention (empty when all is well)."""
+    from .billing import services as billing
+    if not billing.billing_on():
+        return ""
+    ent = billing.current(user)
+    if ent["status"] == "trial" and ent["trial_ends_at"]:
+        left = max(0, (ent["trial_ends_at"] - timezone.now()).days)
+        return "Teste grátis: %s." % ("termina hoje" if left == 0 else "faltam %d dia%s" % (left, "" if left == 1 else "s"))
+    if ent["read_only"]:
+        return billing.read_only_message(ent)
+    return ""
 
 
 def shell(request):
@@ -40,4 +55,6 @@ def shell(request):
         "nav": getattr(request.resolver_match, "url_name", ""),
         "asset_version": asset_version(),
         "app_mode": settings.APP_MODE,
+        "cloud_sync": settings.APP_MODE and settings.CLOUD_SYNC,
+        "billing_notice": billing_notice(user),
     }

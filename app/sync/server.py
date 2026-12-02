@@ -83,7 +83,7 @@ def _norm(value):
     return None if value in ("", None) else str(value)
 
 
-def apply_op(user, op, uids, locks):
+def apply_op(user, op, uids, locks, block_create=False):
     name = op.get("model")
     try:
         spec = specs.get(name)
@@ -119,7 +119,8 @@ def apply_op(user, op, uids, locks):
             return _result(op, "rejected", code="missing_ref", message="Depende de um registro que não existe no servidor.",
                            ref={"model": missing.model, "uid": missing.uid})
         data = {**data, **{k: None for k in nullable}}
-        return apply_op(user, {**op, "data": data, "_warning": "Um vínculo apagado no servidor ficou vazio."}, uids, locks)
+        return apply_op(user, {**op, "data": data, "_warning": "Um vínculo apagado no servidor ficou vazio."}, uids, locks,
+                           block_create)
     except ValidationError as exc:
         return _result(op, "rejected", code="invalid", message=" ".join(exc.messages)[:300])
     warning = op.get("_warning")
@@ -129,6 +130,10 @@ def apply_op(user, op, uids, locks):
 
     try:
         if obj is None:
+            if block_create:
+                # Over the plan's storage: edits and deletions still go through, so space can be freed.
+                return _result(op, "rejected", code="quota_exceeded",
+                               message="O armazenamento do seu plano no servidor está cheio. Apague algo ou mude de plano.")
             if spec.manager.filter(uid=uid).exists():
                 return _result(op, "rejected", code="uid_taken", message="Identificador já usado.")
             deleted = SyncChange.objects.filter(user=user, model=name, uid=uid, deleted=True).exists()
@@ -178,7 +183,7 @@ def apply_op(user, op, uids, locks):
         return _result(op, "rejected", code="invalid", message="O registro não respeita uma regra de dados (duplicado ou inválido).")
 
 
-def push(user, ops):
+def push(user, ops, block_create=False):
     """Apply each operation in its own savepoint, with its receipt in the same savepoint."""
     uids = UidMap(user)
     locks = _locked_months(user)
@@ -193,7 +198,7 @@ def push(user, ops):
             continue
         try:
             with transaction.atomic():
-                result = apply_op(user, op, uids, locks)
+                result = apply_op(user, op, uids, locks, block_create)
                 SyncReceipt.objects.create(user=user, op_id=op["op_id"], result=result)
         except (ValidationError, IntegrityError) as exc:
             result = _result(op, "rejected", code="invalid", message=str(exc)[:300])

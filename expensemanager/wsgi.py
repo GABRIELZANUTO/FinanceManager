@@ -19,3 +19,8 @@ application = get_wsgi_application()
 from app.drive_backup import start_daily  # noqa: E402
 
 start_daily()
+
+# Billing jobs once a day (only with SYNC_REQUIRE_PLAN on; see app/billing/daily.py).
+from app.billing.daily import start_daily as start_billing_daily  # noqa: E402
+
+start_billing_daily()

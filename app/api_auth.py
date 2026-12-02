@@ -14,6 +14,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
 
 from . import services, tokens
+from .billing import services as billing
 from .api import ApiError, api, body, error_response, form_errors
 from .forms import RegisterForm
 from .models import ApiToken
@@ -49,8 +50,16 @@ def user_json(user):
 
 
 def _issue(user, data, status):
-    token, key = tokens.create(user, str(data.get("device_name") or "Sem nome"), data.get("scopes") or ("read", "write"),
-                               expires_at=_expiry(data))
+    scopes = tokens.clean_scopes(data.get("scopes") or ("read", "write"))
+    expires_at = _expiry(data)
+    if "sync" in scopes.split():
+        # The first phone of the account starts the free trial; every phone counts against the plan.
+        billing.start_trial(user)
+        try:
+            billing.check_new_device(user)
+        except billing.BillingError as exc:
+            raise ApiError(exc.message, exc.status, code=exc.code) from None
+    token, key = tokens.create(user, str(data.get("device_name") or "Sem nome"), scopes, expires_at=expires_at)
     profile = services.get_profile(user)
     return JsonResponse({"ok": True, "token": key, "token_id": token.pk, "scopes": token.scopes.split(),
                          "expires_at": token.expires_at.isoformat() if token.expires_at else None,

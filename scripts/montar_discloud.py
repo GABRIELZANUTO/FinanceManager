@@ -52,6 +52,10 @@ TEMPLATE = """# Configuração do site na Discloud (o servidor lê este arquivo;
 SECRET_KEY={key}
 DEBUG=0
 
+# Banco de dados Postgres da Discloud. Tire a # e preencha com os dados do seu banco:
+# DATABASE_URL=postgresql://USUARIO:SENHA@HOST:PORTA/BANCO?sslmode=require
+# Sem esta linha o site continua no SQLite. Se a senha tiver símbolos (@ : / # %), escreva-os em %XX.
+
 # Domínio próprio (opcional), sem https://. Ex.: financas.meusite.com.br (vários: separe por vírgula).
 DOMINIO_PROPRIO=
 # ALLOWED_HOSTS e CSRF_TRUSTED_ORIGINS são refeitos a cada pacote a partir do ID do
@@ -137,7 +141,10 @@ def main():
     if not site_id or site_id == "meu-financas":
         print("Aviso: o ID em discloud.config ainda é o exemplo \"meu-financas\". Troque pelo subdomínio que você "
               "criou na Discloud (aba Domínios) e gere o pacote de novo.")
-    prepare_server_env(site_id or "meu-financas")
+    env_text = prepare_server_env(site_id or "meu-financas")
+    if "DATABASE_URL" not in active_keys(env_text) or not any(
+            l.startswith("DATABASE_URL=") and l.partition("=")[2].strip() for l in env_text.splitlines()):
+        print(f"Aviso: o {PROD_ENV.name} não tem DATABASE_URL, o site vai continuar no SQLite.")
 
     count = 0
     files = [p for p in sorted(ROOT.rglob("*")) if p.is_file() and not skipped(p)]

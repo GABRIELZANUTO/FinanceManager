@@ -6,3 +6,5 @@ RAM=512
 VERSION=3.11
 AUTORESTART=true
 START=sh start.sh
+# Rede privada da Discloud: necessária para o site falar com o banco Postgres (host privado do painel).
+VLAN=true

@@ -8,6 +8,7 @@ from django.core.cache import cache
 from django.test import Client, override_settings
 
 from app import tokens
+from app.billing import services as billing
 from app.models import Budget, Category, MonthLock, Profile, SyncChange, Tag, Transaction
 from app.sync import spec as specs
 from app.sync.spec import UidMap
@@ -225,7 +226,7 @@ class SyncServerTests(AppTestCase):
     def test_plan(self):
         response = self.call("get", "/api/v1/sync/pull/", {"cursor": 0})
         self.assertEqual((response.status_code, response.json()["code"]), (402, "plan_required"))
-        Profile.objects.filter(user=self.user).update(plan="sync")
+        billing.grant_courtesy(self.user)
         self.assertEqual(self.call("get", "/api/v1/sync/pull/", {"cursor": 0}).status_code, 200)
 
     # --- pull and snapshot
@@ -285,7 +286,8 @@ class SyncSpecTests(AppTestCase):
         names = [s.name for s in specs.specs()]
         owned = [m._meta.model_name for m in apps.get_app_config("app").get_models()
                  if any(f.name == "user" for f in m._meta.fields) or m._meta.model_name in specs.OWNER]
-        missing = set(owned) - set(names) - {"auditentry", "syncchange", "apitoken", "syncreceipt"}
+        missing = set(owned) - set(names) - {"auditentry", "syncchange", "apitoken", "syncreceipt",
+                                                     "subscription", "subscriptionevent", "storageusage"}
         self.assertFalse(missing, f"fora do spec: {missing}")
         for s in specs.specs():
             for target in list(s.fks.values()) + list(s.m2m.values()):

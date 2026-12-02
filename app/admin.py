@@ -35,6 +35,34 @@ for model, columns in (
 ):
     admin.site.register(model, type(f"{model.__name__}Admin", (admin.ModelAdmin,), {"list_display": columns}))
 
+@admin.register(m.Subscription)
+class SubscriptionAdmin(admin.ModelAdmin):
+    list_display = ("user", "status", "plan", "current_period_end", "trial_ends_at", "purge_after")
+    list_filter = ("status", "plan")
+    search_fields = ("user__username",)
+    raw_id_fields = ("user",)
+    actions = ("grant_courtesy",)
+
+    @admin.action(description="Dar cortesia (sem limite)")
+    def grant_courtesy(self, request, queryset):
+        from .billing import services
+        for sub in queryset:
+            services.grant_courtesy(sub.user)
+
+
+@admin.register(m.SubscriptionEvent)
+class SubscriptionEventAdmin(admin.ModelAdmin):
+    list_display = ("user", "kind", "detail", "created_at")
+    list_filter = ("kind",)
+    raw_id_fields = ("user",)
+
+
+@admin.register(m.StorageUsage)
+class StorageUsageAdmin(admin.ModelAdmin):
+    list_display = ("user", "bytes", "devices", "measured_at")
+    raw_id_fields = ("user",)
+
+
 admin.site.site_header = "Administração do Finanças Pessoais"
 admin.site.site_title = "Admin do Finanças Pessoais"
 admin.site.index_title = "Administração"

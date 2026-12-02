@@ -14,7 +14,7 @@ Organize o seu dinheiro num lugar só, de um jeito simples e sem anúncios.
 
 O Finanças Pessoais reúne contas, cartões de crédito, transações, orçamentos, metas, contas recorrentes e dívidas, e
 responde "como estou indo neste mês?" em linguagem simples. Os seus dados ficam no seu celular e o app funciona sem
-internet. Se quiser, conecte uma conta online para ver tudo também no site e em outros aparelhos.
+internet.
 
 DIA A DIA
 • Lançamento rápido numa linha só: "Mercado 120,00 conta principal" vira descrição, valor, categoria e conta.
@@ -47,7 +47,7 @@ SEUS DADOS SÃO SEUS
 • Sem anúncios e sem rastreamento.
 • Funciona sem cadastro e sem internet.
 • Backup em arquivo com um toque e restauração quando quiser.
-• Conta online opcional, com sincronização entre celular e site; você pode excluí-la a qualquer momento pelo próprio app.
+• Tudo fica no aparelho: nada é enviado para servidores.
 
 ## Categoria
 

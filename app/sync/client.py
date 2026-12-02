@@ -149,7 +149,7 @@ def local_user():
 
 
 def is_connected():
-    return SyncState.get().mode == "account" and bool(load_config().get("token"))
+    return settings.CLOUD_SYNC and SyncState.get().mode == "account" and bool(load_config().get("token"))
 
 
 def request_sync(reason="", delay=0):
@@ -260,7 +260,7 @@ def _explain(exc):
     if exc.status == 401:
         return "Entre de novo na sua conta (a chave deste aparelho não vale mais)."
     if exc.status == 402:
-        return "A sincronização não está disponível no seu plano."
+        return exc.data.get("message") or "A sincronização não está disponível no seu plano."
     if exc.status == 426:
         return "Atualize o aplicativo para sincronizar."
     return exc.data.get("message") or f"O servidor recusou ({exc.status})."

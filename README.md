@@ -152,6 +152,7 @@ ambiente de verdade têm prioridade). Veja o `.env.example`.
 | `ALLOWED_HOSTS` | `localhost,127.0.0.1` com debug, vazio sem | Nomes de host separados por vírgula. |
 | `CSRF_TRUSTED_ORIGINS` | vazio | Origens com esquema, para HTTPS atrás de um proxy. |
 | `DATABASE_PATH` | `db.sqlite3` | Onde fica o arquivo SQLite. |
+| `DATABASE_URL` | vazio | Postgres do site: `postgresql://USUARIO:SENHA@HOST:PORTA/BANCO?sslmode=require`. Vazio = SQLite. |
 | `TIME_ZONE` | `Asia/Kathmandu` | Usado para "hoje" e para a virada do mês (use `America/Sao_Paulo`). |
 | `ALLOW_NEGATIVE_BALANCE` | `1` | Política padrão de saldo negativo (cada usuário pode mudar). |
 | `ALLOW_REGISTRATION` | `1` | `0` fecha novos cadastros. |
@@ -162,13 +163,26 @@ ambiente de verdade têm prioridade). Veja o `.env.example`.
 | `SECURE_HSTS_SECONDS` | `31536000` com `DEBUG=0` | Duração do HSTS. |
 | `TRUST_X_FORWARDED_PROTO` | `0` | Ligue só atrás de um proxy que sempre envia esse cabeçalho. |
 | `API_TOKEN_RATE`, `API_TOKEN_WINDOW` | `600`, `60` | Requisições por chave da API por janela (segundos). |
-| `SYNC_REQUIRE_PLAN` | `0` | Só usuários com `Profile.plan = "sync"` podem sincronizar um celular. |
+| `SYNC_REQUIRE_PLAN` | `0` | Liga toda a cobrança (planos, limites, site só leitura). Use `1` em produção. Veja "Planos e limites". |
+| `BILLING_TASKS_HOUR` | `4` | Hora a partir da qual as tarefas diárias de cobrança rodam dentro do processo web. |
 | `SYNC_SERVER_URL` | vazio | Site padrão do aplicativo do celular (ou use `expensemanager/local_settings.py`). |
 | `GDRIVE_CLIENT_ID`, `GDRIVE_CLIENT_SECRET`, `GDRIVE_REFRESH_TOKEN` | vazio | Backup diário no Google Drive (veja abaixo). |
+| `GDRIVE_BACKUP_ENABLED` | `0` | Liga o backup diário automático. Desligado, só o comando manual `backup_drive` funciona. |
 | `GDRIVE_FOLDER`, `GDRIVE_KEEP`, `GDRIVE_BACKUP_HOUR` | veja o `.env.example` | Nome da pasta, quantos backups guardar e a hora do dia. |
 
 O que é só da sua instalação e não deve ir para o git (o site padrão do app do celular, por exemplo) fica em
 `expensemanager/local_settings.py`; copie de `expensemanager/local_settings.example.py`.
+
+## Banco de dados
+
+- **Local e app do celular:** SQLite (`db.sqlite3`, ou o arquivo de `DATABASE_PATH`). Não precisa configurar nada.
+- **Produção (site na Discloud):** Postgres, quando `DATABASE_URL` está no `.env.producao`. Sem ela o site segue no SQLite.
+- **Cópia do SQLite antigo:** a cópia já foi feita e o `start.sh` não roda mais o comando. Ele continua no código
+  (`python manage.py copiar_sqlite_para_postgres`, rode à mão se precisar). O comando guarda uma cópia em
+  `db.sqlite3.antes-postgres`, migra os dois bancos, carrega tudo numa transação e compara as contagens de linhas; se algo
+  não bater, nada é gravado e o site não sobe. Ao terminar cria `postgres_copiado.txt` ao lado do SQLite. Rodar de novo não
+  faz nada (o Postgres já tem usuários, ou o marcador existe). O `db.sqlite3` nunca é apagado.
+- O Postgres recusa textos maiores que o limite do campo; se algum dado antigo passar disso, o comando diz qual modelo e campo.
 
 ## API, sincronização e backup
 
@@ -295,3 +309,32 @@ Projeto derivado do [Finance Manager](https://github.com/himaldahal/finance-mana
 próprio gerado por `scripts/build_icons.py`.
 
 Distribuído sob a licença MIT. Veja o [LICENSE](LICENSE). Copyright (c) Himal Dahal.
+
+## Planos e limites (servidor)
+
+Com `SYNC_REQUIRE_PLAN=1` o servidor guarda dados só de quem tem plano. Usar o app só no celular, sem conta online, é
+grátis e sem limite. O código está em `app/billing/` (a tabela de planos em `plans.py`; os preços ficam no Play Console).
+
+| Plano | Aparelhos | Armazenamento | Produto na Play |
+|---|---|---|---|
+| Básico | 1 | 50 MB | `sync_basico` |
+| Médio | 3 | 200 MB | `sync_medio` |
+| Avançado | 5 | 1 GB | `sync_avancado` |
+| Teste grátis | 3 | 200 MB | (sem cobrança) |
+| Cortesia | sem limite | sem limite | (dada à mão no admin) |
+
+- **Teste grátis:** 10 dias, sem cartão, uma vez por conta. Começa na primeira vez que a conta entra num celular
+  (`POST /api/v1/auth/token/` ou `register` com escopo `sync`).
+- **Quando termina** (teste, assinatura vencida ou pagamento suspenso por mais de 30 dias): por 30 dias o celular só
+  baixa os dados (`push` responde 402 `plan_expired`) e o site fica só leitura (escritas respondem 402). Depois disso os
+  dados da conta são apagados (o login continua; dá para assinar de novo e começar vazio). Há avisos 7, 3 e 1 dia antes.
+  Assinar de novo nesses 30 dias cancela a exclusão.
+- **Aparelhos:** conta as chaves ativas com escopo `sync`; acima do limite a criação responde 402 `device_limit`.
+- **Armazenamento:** o tamanho do backup da conta em UTF-8, medido no máximo a cada 10 minutos depois de uma gravação e
+  uma vez por dia. Acima do limite, criar transação e importar CSV ou fatura respondem 402 `quota_exceeded`, e o `push`
+  recusa só criações (`rejected` `quota_exceeded`); editar e apagar continuam, para liberar espaço.
+- **Contas que já existem** viram cortesia na migração. `Profile.plan` só espelha a assinatura (`sync` ou `free`).
+- **Tarefas diárias:** `python manage.py cobranca_tarefas` (expira, avisa, apaga e mede). O processo web também roda
+  uma vez por dia sozinho, só com `SYNC_REQUIRE_PLAN=1`.
+- **API:** `GET /api/v1/billing/status/` (plano, limites, consumo e os últimos 30 eventos).
+

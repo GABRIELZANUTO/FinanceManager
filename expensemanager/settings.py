@@ -8,6 +8,7 @@ key must be provided.
 import os
 import sys
 from pathlib import Path
+from urllib.parse import parse_qsl, unquote, urlparse
 
 import django
 
@@ -29,8 +30,12 @@ DEVICE_NAME = os.environ.get("DEVICE_NAME", "")[:60]
 # Synchronisation: the site is the "server" (source of truth); the phone app is a "client" that
 # keeps an outbox of local changes and downloads what changed on the server.
 SYNC_ROLE = "client" if APP_MODE else "server"
-# The plan in Profile.plan is checked only when this is on (billing still to be decided).
+# Turns all charging on or off (plans, device and storage limits, read only site): see app/billing/.
+# Off in development, on in production (.env.producao). The phone app never charges.
 SYNC_REQUIRE_PLAN = env_bool("SYNC_REQUIRE_PLAN", False)
+# Cloud synchronisation in the phone app (online account, "Sincronização" screen). OFF: the app
+# published now works only on the phone. CLOUD_SYNC=1 brings it back (the tests run with it on).
+CLOUD_SYNC = env_bool("CLOUD_SYNC", len(sys.argv) > 1 and sys.argv[1] == "test")
 # Default server for "Entrar na minha conta online" in the phone app.
 # The phone app has no .env: its default comes from expensemanager/local_settings.py (not in git,
 # see local_settings.example.py), copied into the app by scripts/montar_android.py.
@@ -90,6 +95,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "expensemanager.middleware.ApiTokenMiddleware",
     "expensemanager.middleware.ActorMiddleware",
+    "app.billing.middleware.BillingMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "expensemanager.middleware.ContentSecurityPolicyMiddleware",
@@ -117,21 +123,53 @@ TEMPLATES = [
 WSGI_APPLICATION = "expensemanager.wsgi.application"
 ASGI_APPLICATION = "expensemanager.asgi.application"
 
-DATABASES = {
-    "default": {
+def _sqlite_database():
+    database = {
         "ENGINE": "django.db.backends.sqlite3",
         "NAME": os.environ.get("DATABASE_PATH") or BASE_DIR / "db.sqlite3",
         # Wait for the lock instead of failing at once ("database is locked").
         "OPTIONS": {"timeout": 20},
     }
-}
-if django.VERSION >= (5, 1):
-    # Take the write lock when a transaction starts (no deadlock when a read turns into a write)
-    # and let readers work while someone writes (WAL).
-    DATABASES["default"]["OPTIONS"].update({
-        "transaction_mode": "IMMEDIATE",
-        "init_command": "PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;",
-    })
+    if django.VERSION >= (5, 1):
+        # Take the write lock when a transaction starts (no deadlock when a read turns into a write)
+        # and let readers work while someone writes (WAL).
+        database["OPTIONS"].update({
+            "transaction_mode": "IMMEDIATE",
+            "init_command": "PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;",
+        })
+    return database
+
+
+def _postgres_database(url):
+    """DATABASE_URL = postgresql://USER:PASSWORD@HOST:PORT/NAME?sslmode=...  (stdlib parsing only)."""
+    parsed = urlparse(url)
+    if parsed.scheme not in ("postgres", "postgresql") or not parsed.hostname or not parsed.path.strip("/"):
+        raise ImproperlyConfigured("DATABASE_URL must look like postgresql://USER:PASSWORD@HOST:PORT/DATABASE")
+    options = {"connect_timeout": 10}
+    options.update(dict(parse_qsl(parsed.query)))
+    return {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": unquote(parsed.path.lstrip("/")),
+        "USER": unquote(parsed.username or ""),
+        "PASSWORD": unquote(parsed.password or ""),
+        "HOST": parsed.hostname,
+        "PORT": str(parsed.port or ""),
+        "CONN_MAX_AGE": 60,
+        "CONN_HEALTH_CHECKS": True,
+        "OPTIONS": options,
+    }
+
+
+# The site (production) uses Postgres when DATABASE_URL is set; the phone app and local development
+# keep SQLite.
+DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
+if DATABASE_URL and not APP_MODE:
+    DATABASES = {"default": _postgres_database(DATABASE_URL)}
+    # The old SQLite file, only read by "manage.py copiar_sqlite_para_postgres" (no router uses it).
+    if Path(_sqlite_database()["NAME"]).is_file():
+        DATABASES["legado"] = _sqlite_database()
+else:
+    DATABASES = {"default": _sqlite_database()}
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},

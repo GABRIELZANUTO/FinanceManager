@@ -669,3 +669,7 @@ class SyncConflict(models.Model):
 
     class Meta:
         ordering = ("-created_at", "-id")
+
+
+# Plans and subscription (server only, never synced): see app/billing/.
+from .billing.models import StorageUsage, Subscription, SubscriptionEvent  # noqa: E402,F401

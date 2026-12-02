@@ -38,6 +38,9 @@ class FakeGoogle:
 class DriveBackupTests(AppTestCase):
     def test_zip_has_everything_and_reloads(self):
         self.tx(name="no backup")
+        trashed = self.tx(name="na lixeira")
+        from app.models import Transaction
+        Transaction.all_objects.filter(pk=trashed.pk).update(deleted_at=timezone.now())
         name, content = drive_backup.build_zip()
         self.assertTrue(name.startswith("financas-backup-") and name.endswith(".zip"))
         archive = zipfile.ZipFile(io.BytesIO(content))
@@ -46,6 +49,8 @@ class DriveBackupTests(AppTestCase):
         rows = json.loads(archive.read("banco.json"))
         models = {r["model"] for r in rows}
         self.assertIn("app.transaction", models)
+        # The trash too (Transaction.objects hides it; the backup must not).
+        self.assertIn(trashed.pk, {r["pk"] for r in rows if r["model"] == "app.transaction"})
         self.assertNotIn("sessions.session", models)
         self.assertIn("no backup", archive.read("usuarios/alice.json").decode())
 

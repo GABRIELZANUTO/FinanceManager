@@ -187,16 +187,15 @@ class TrashAndDigestPageTests(AppTestCase):
 
 
 class PrivacyPageTests(AppTestCase):
-    def test_public_and_says_nothing_leaves_the_phone(self):
+    def test_public_covers_both_modes_and_account_deletion(self):
         self.client.logout()
         r = self.client.get("/privacidade/")
         self.assertEqual(r.status_code, 200)
-        self.assertContains(r, "somente no seu celular")
-        self.assertContains(r, "Sem conta online: nenhum.")
+        self.assertContains(r, "somente no seu aparelho")
+        self.assertContains(r, "Com uma conta online")
 
-    def test_explains_the_online_account_and_how_to_delete_it(self):
+    def test_explains_how_to_delete_the_online_account(self):
         # Google Play: the data safety answers and the account deletion link point to this page.
         r = self.client.get("/privacidade/")
-        self.assertContains(r, "conectar uma conta online")
         self.assertContains(r, 'id="excluir-conta"')
         self.assertContains(r, "Excluir conta online")
